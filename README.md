@@ -1,7 +1,7 @@
 # MEDIMOTS
 *Une image, un mot, un savoir pour la vie.*
 
-Jeu éducatif médical bilingue (FR/EN) — React + Vite.
+Jeu éducatif médical bilingue (FR/EN) — React + Vite. Sons et musique générés dans le navigateur (aucun fichier audio).
 
 ## Lancer
 `npm install && npm run dev`  |  Production : `npm run build`
