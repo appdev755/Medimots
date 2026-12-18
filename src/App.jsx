@@ -18,6 +18,8 @@ export default function App(){
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}},[s])
  useEffect(()=>{if(!s.music)music(false)},[s.music])
  const t=T[s.lang],L=s.lang,snd=n=>s.sfx&&sfx(n)
+ const bonus=async()=>{if(await showRewarded()){setS(p=>({...p,coins:p.coins+10}));snd('coin');setMsg('')}else setMsg(t.novid)}
+ const Bonus=()=><button aria-label="Vidéo pièces" onClick={bonus}>🎬 +10</button>
  const open=k=>{setMsg('');if(!COST[k]||s.unlocked.includes(k)){snd('tap')}
   else if(s.coins>=COST[k]){snd('coin');setS(p=>({...p,coins:p.coins-COST[k],unlocked:[...p.unlocked,k]}))}
   else{snd('ko');setMsg(`${t.poor} (${COST[k]})`);return}
@@ -28,9 +30,9 @@ export default function App(){
   <button onClick={()=>setS({...s,lang:L==='fr'?'en':'fr'})}>{L==='fr'?'EN':'FR'}</button></div></header>
   {scr==='home'&&<main className="home"><div className="logo">{[...'MEDIMOTS'].map((c,i)=><span key={i} className="t">{c}</span>)}</div><p className="slogan">{t.slogan}</p>
    <p data-testid="badges" className="badges">{BADGES.filter(([n])=>tot(s)>=n).map(([,b])=>b).join(' ')}</p>
-   <button className="play" aria-label="Jouer" onClick={()=>{snd('tap');if(s.music)music(true);setScr('themes')}}>▶</button><button aria-label="Info" onClick={()=>setScr('info')}>ℹ️ Info</button><Ad/></main>}
+   <button className="play" aria-label="Jouer" onClick={()=>{snd('tap');setMsg('');if(s.music)music(true);setScr('themes')}}>▶</button><button aria-label="Info" onClick={()=>setScr('info')}>ℹ️ Info</button><Bonus/><p className="msg">{msg}</p><Ad/></main>}
   {scr==='info'&&<main className="info"><h2>MEDIMOTS</h2>{t.info.map((x,i)=><p key={i}>{x}</p>)}</main>}
-  {scr==='themes'&&<main><h2>{t.themes}</h2><p className="msg">{msg}</p><div className="grid">{Object.entries(MODES).map(([k,m])=>{const lock=COST[k]&&!s.unlocked.includes(k)
+  {scr==='themes'&&<main><h2>{t.themes}</h2><Bonus/><p className="msg">{msg}</p><div className="grid">{Object.entries(MODES).map(([k,m])=>{const lock=COST[k]&&!s.unlocked.includes(k)
    return <button key={k} className="card" onClick={()=>open(k)}><span>{m.icon}</span><b>{m[L]}</b><small>{lock?`🔒 ${COST[k]} (${t.pay})`:`${(s.done[k]||[]).length}/${m.levels.length} ${t.done}`}</small></button>})}</div><Ad/></main>}
   {scr==='levels'&&<main><button onClick={()=>setScr('themes')}>←</button><h2>{MODES[mode][L]}</h2><div className="grid lv">{MODES[mode].levels.map((_,i)=>{const d=s.done[mode]||[],o=i===0||d.includes(i-1)||d.includes(i)
    return <button key={i} disabled={!o} className={d.includes(i)?'card ok':'card'} onClick={()=>{setLv(i);setScr('game')}}>{o?i+1:'🔒'}{d.includes(i)&&' ✓'}</button>})}</div><Ad/></main>}
@@ -58,7 +60,7 @@ function Game({mode,i,s,setS,t,L,snd,exit,next}){
   <div className="pic"><span>{MODES[mode].icon}</span><p>{q.h[L]}</p></div>
   <div className="tools"><button aria-label="Effacer" onClick={()=>del(val.length-1)}>↶</button><button aria-label="Lettre (50)" onClick={()=>letter()}>💡 50</button>
    <button aria-label="Mélanger" onClick={()=>setTiles(shuf(tiles))}>🔀</button><button aria-label="Réponse (100)" onClick={all}>👁 100</button></div>
-  <div className="tools"><button aria-label="Vidéo pièces" onClick={()=>vid(()=>{setS(p=>({...p,coins:p.coins+10}));snd('coin')})}>🎬 +10</button><button aria-label="Vidéo lettre" onClick={()=>vid(()=>letter(true))}>🎬 💡</button></div>
+  <div className="tools"><button aria-label="Vidéo lettre" onClick={()=>vid(()=>letter(true))}>🎬 💡</button></div>
   <div className="slots">{[...target].map((_,j)=><button key={j} className={'slot'+(err?' bad':'')} onClick={()=>val[j]&&del(j)}>{val[j]?val[j].toUpperCase():''}</button>)}</div>
   <p className="msg">{msg}</p>
   <div className="tiles">{tiles.map((c,j)=><button key={j} disabled={used[j]} className="tile" onClick={()=>put(c)}>{c.toUpperCase()}</button>)}</div>
