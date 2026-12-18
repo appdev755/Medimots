@@ -13,3 +13,6 @@ button{font:inherit;border:0;border-radius:14px;padding:10px 14px;background:#ff
 .msg{text-align:center;min-height:1.2em;color:#ffd6d6}.lvl{float:right;font-weight:700}
 .over{position:fixed;inset:0;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fade .3s}.over h2{font-size:2.4rem;margin:0}.gain{font-size:1.8rem;color:#f7c948;font-weight:800}
 .primary{background:#f7c948;color:#5a3a00;font-weight:800;padding:14px 28px}@keyframes fade{from{opacity:0}}
+.gbar{display:flex;justify-content:space-between;align-items:center}.gbar b{font-size:1.3rem}
+.ad{margin:14px auto 4px;max-width:320px;min-height:50px;border:1px dashed #fff8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.75rem;opacity:.7}
+.info p{line-height:1.5;background:#0003;padding:10px 14px;border-radius:12px}
