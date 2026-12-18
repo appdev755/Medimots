@@ -4,8 +4,8 @@ import {sfx,music} from './sound.js'
 import {ADS,showRewarded} from './ads.js'
 const KEY='medimots_v2'
 const COST={hormones:0,maladies:0,signes:30,symptomes:40,urgences:60,expressions:20,revision:80}
-const T={fr:{slogan:'Une image, un mot, un savoir pour la vie.',themes:'Choisis un thème',ok:'Bravo !',ko:'Ce n’est pas ça, essaie encore.',next:'Continuer',poor:'Pièces insuffisantes',done:'terminés',pay:'Débloquer',lvl:'Niveau',novid:'Vidéo indisponible pour le moment.',info:['MEDIMOTS est un jeu éducatif pour apprendre le vocabulaire médical : maladies, hormones, signes, symptômes, urgences et expressions médicales.','Comment jouer : lis l’indice et place les lettres dans les cases. Bonne réponse = +5 pièces.','Aides : une lettre coûte 50 pièces, la réponse 100. Les thèmes verrouillés se débloquent avec des pièces.','Les explications sont pédagogiques : elles ne remplacent ni un avis médical ni les protocoles officiels.','Ta progression est enregistrée sur cet appareil. Version 0.2']},
-en:{slogan:'One image, one word, knowledge for life.',themes:'Choose a theme',ok:'Well done!',ko:'Not it, try again.',next:'Continue',poor:'Not enough coins',done:'done',pay:'Unlock',lvl:'Level',novid:'Video not available right now.',info:['MEDIMOTS is an educational game to learn medical vocabulary: diseases, hormones, signs, symptoms, emergencies and medical terms.','How to play: read the clue and place the letters in the boxes. Correct answer = +5 coins.','Help: a letter costs 50 coins, the answer 100. Locked themes are unlocked with coins.','Explanations are educational: they do not replace medical advice or official protocols.','Your progress is saved on this device. Version 0.2']}}
+const T={fr:{slogan:'Une image, un mot, un savoir pour la vie.',themes:'Choisis un thème',ok:'Bravo !',ko:'Ce n’est pas ça, essaie encore.',next:'Continuer',poor:'Pièces insuffisantes',done:'terminés',pay:'Débloquer',lvl:'Niveau',start:'Touche pour commencer',splash:'Ce jeu est fait pour ta connaissance, pas pour tricher. Cherche, réfléchis, apprends : chaque réponse trouvée seul fait de toi un(e) meilleur(e) soignant(e).',novid:'Vidéo indisponible pour le moment.',info:['MEDIMOTS est un jeu éducatif pour apprendre le vocabulaire médical : maladies, hormones, signes, symptômes, urgences et expressions médicales.','Comment jouer : lis l’indice et place les lettres dans les cases. Bonne réponse = +5 pièces.','Aides : une lettre coûte 50 pièces, la réponse 100. Les thèmes verrouillés se débloquent avec des pièces.','Les explications sont pédagogiques : elles ne remplacent ni un avis médical ni les protocoles officiels.','Ta progression est enregistrée sur cet appareil. Version 0.2']},
+en:{slogan:'One image, one word, knowledge for life.',themes:'Choose a theme',ok:'Well done!',ko:'Not it, try again.',next:'Continue',poor:'Not enough coins',done:'done',pay:'Unlock',lvl:'Level',start:'Tap to start',splash:'This game is for your knowledge, not for cheating. Search, think, learn: every answer you find on your own makes you a better caregiver.',novid:'Video not available right now.',info:['MEDIMOTS is an educational game to learn medical vocabulary: diseases, hormones, signs, symptoms, emergencies and medical terms.','How to play: read the clue and place the letters in the boxes. Correct answer = +5 coins.','Help: a letter costs 50 coins, the answer 100. Locked themes are unlocked with coins.','Explanations are educational: they do not replace medical advice or official protocols.','Your progress is saved on this device. Version 0.2']}}
 export const norm=s=>s.toLowerCase().replace(/œ/g,'oe').replace(/β/g,'b').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')
 const BADGES=[[1,'🥉'],[5,'🥈'],[10,'🥇'],[20,'🏆']]
 const tot=s=>Object.entries(s.done).filter(([k])=>k!=='revision').reduce((n,[,v])=>n+v.length,0)
@@ -14,7 +14,7 @@ const D={lang:'fr',coins:0,score:0,done:{},unlocked:[],played:0,sfx:true,music:t
 const load=()=>{try{return{...D,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return{...D}}}
 const Ad=()=><div className="ad">{ADS.label}</div>
 export default function App(){
- const [s,setS]=useState(load),[scr,setScr]=useState('home'),[mode,setMode]=useState(null),[lv,setLv]=useState(0),[msg,setMsg]=useState(''),[inter,setInter]=useState(false)
+ const [s,setS]=useState(load),[scr,setScr]=useState('splash'),[mode,setMode]=useState(null),[lv,setLv]=useState(0),[msg,setMsg]=useState(''),[inter,setInter]=useState(false)
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}},[s])
  useEffect(()=>{if(!s.music)music(false)},[s.music])
  const t=T[s.lang],L=s.lang,snd=n=>s.sfx&&sfx(n)
@@ -24,10 +24,11 @@ export default function App(){
   else if(s.coins>=COST[k]){snd('coin');setS(p=>({...p,coins:p.coins-COST[k],unlocked:[...p.unlocked,k]}))}
   else{snd('ko');setMsg(`${t.poor} (${COST[k]})`);return}
   setMode(k);setScr('levels')}
- return <div className="app"><header>{scr!=='home'?<button aria-label="Accueil" onClick={()=>{setScr('home');setMsg('')}}>🏠</button>:<span/>}
+ return <div className="app">{scr!=='splash'&&<header>{scr!=='home'?<button aria-label="Accueil" onClick={()=>{setScr('home');setMsg('')}}>🏠</button>:<span/>}
   {scr!=='game'?<span className="pill">🌟 {s.coins}</span>:<span/>}<div className="bar"><button aria-label="Son" onClick={()=>setS({...s,sfx:!s.sfx})}>{s.sfx?'🔊':'🔇'}</button>
   <button aria-label="Musique" onClick={()=>{music(!s.music);setS({...s,music:!s.music})}}>{s.music?'🎵':'🚫'}</button>
-  <button onClick={()=>setS({...s,lang:L==='fr'?'en':'fr'})}>{L==='fr'?'EN':'FR'}</button></div></header>
+  <button onClick={()=>setS({...s,lang:L==='fr'?'en':'fr'})}>{L==='fr'?'EN':'FR'}</button></div></header>}
+  {scr==='splash'&&<button className="splash" aria-label="Commencer" onClick={()=>{snd('tap');if(s.music)music(true);setScr('home')}}><img src="./icon.svg" alt="MEDIMOTS"/><h1>MEDI<b>MOTS</b></h1><p>{t.splash}</p><small>{t.start}</small></button>}
   {scr==='home'&&<main className="home"><div className="logo">{[...'MEDIMOTS'].map((c,i)=><span key={i} className="t">{c}</span>)}</div><p className="slogan">{t.slogan}</p>
    <p data-testid="badges" className="badges">{BADGES.filter(([n])=>tot(s)>=n).map(([,b])=>b).join(' ')}</p>
    <button className="play" aria-label="Jouer" onClick={()=>{snd('tap');setMsg('');if(s.music)music(true);setScr('themes')}}>▶</button><button aria-label="Info" onClick={()=>setScr('info')}>ℹ️ Info</button><Bonus/><p className="msg">{msg}</p><Ad/></main>}
