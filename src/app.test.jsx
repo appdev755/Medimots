@@ -1,17 +1,18 @@
-import {render,screen,fireEvent,cleanup} from '@testing-library/react'
+import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react'
 import App,{norm} from './App.jsx'
 import {MODES} from './data.js'
+import {ADS} from './ads.js'
 const KEY='medimots_v2',ALL=Object.keys(MODES)
-beforeEach(()=>localStorage.clear());afterEach(cleanup)
+beforeEach(()=>localStorage.clear());afterEach(()=>{cleanup();ADS.provider=null})
 const btn=n=>screen.getByRole('button',{name:n})
-const coins=()=>screen.getByText(/🪙/).textContent
+const coins=()=>document.querySelector('.pill').textContent
 const save=o=>localStorage.setItem(KEY,JSON.stringify(o))
 const type=w=>[...norm(w)].forEach(key=>fireEvent.keyDown(window,{key}))
 const open=(m,l=1)=>{fireEvent.click(btn('Jouer'));fireEvent.click(btn(new RegExp(m)));fireEvent.click(btn(new RegExp('^'+l+'( ✓)?$')))}
 test('normalisation',()=>{expect(norm('β-hCG')).toBe('bhcg');expect(norm('Ghréline')).toBe('ghreline');expect(norm('œdème')).toBe('oedeme')})
 test('données FR/EN',()=>{for(const m of Object.values(MODES))for(const q of m.levels){expect(q.a.length).toBeGreaterThan(0);for(const l of ['fr','en']){expect(q.h[l].length).toBeGreaterThan(5);expect(q.e[l].length).toBeGreaterThan(5)}}})
 test('accueil puis 6 thèmes',()=>{render(<App/>);expect(screen.getByText(/une image/i)).toBeTruthy();fireEvent.click(btn('Jouer'));for(const n of ['Hormones','Maladies','Expressions','Signes cliniques','Symptômes','Urgences','Révision'])expect(btn(new RegExp(n))).toBeTruthy()})
-test('bonne réponse: +5, explication, sauvegarde',()=>{render(<App/>);open('Hormones');type('dopamine');expect(screen.getByText(/Bravo/)).toBeTruthy();expect(screen.getByText(/\+5/)).toBeTruthy();expect(coins()).toContain('5');expect(JSON.parse(localStorage.getItem(KEY)).coins).toBe(5)})
+test('bonne réponse: +5, explication, sauvegarde',()=>{render(<App/>);open('Hormones');type('dopamine');expect(screen.getByText(/Bravo/)).toBeTruthy();expect(screen.getByText(/\+5 pièces/)).toBeTruthy();expect(coins()).toContain('5');expect(JSON.parse(localStorage.getItem(KEY)).coins).toBe(5)})
 test('mauvaise réponse: erreur, aucune pièce',()=>{render(<App/>);open('Hormones');type('dopamien');expect(screen.getByText(/pas ça/)).toBeTruthy();expect(coins()).toContain('0')})
 test('hCG',()=>{save({done:{hormones:[0]}});render(<App/>);open('Hormones',2);type('hCG');expect(screen.getByText(/Bravo/)).toBeTruthy()})
 test('thème verrouillé: refus puis achat',()=>{render(<App/>);fireEvent.click(btn('Jouer'));fireEvent.click(btn(/Signes cliniques/));expect(screen.getByText(/insuffisantes/)).toBeTruthy();cleanup();save({coins:30});render(<App/>);fireEvent.click(btn('Jouer'));fireEvent.click(btn(/Signes cliniques/));expect(btn('1')).toBeTruthy();expect(coins()).toContain('0');expect(JSON.parse(localStorage.getItem(KEY)).unlocked).toContain('signes')})
@@ -26,3 +27,9 @@ test('sauvegarde corrompue: pas d’écran blanc',()=>{localStorage.setItem(KEY,
 
 test('info, espace pub, niveau et pièces pendant le jeu',()=>{render(<App/>);fireEvent.click(btn('Info'));expect(screen.getByText(/jeu éducatif/)).toBeTruthy();fireEvent.click(btn('Accueil'));fireEvent.click(btn('Jouer'));expect(screen.getByText('Espace publicitaire')).toBeTruthy();fireEvent.click(btn(/Hormones/));fireEvent.click(btn('1'));expect(screen.getByText('Niveau 1')).toBeTruthy();expect(coins()).toContain('0')})
 test('contenu: 20+ maladies et thème expressions',()=>{expect(MODES.maladies.levels.length).toBeGreaterThanOrEqual(30);expect(MODES.expressions.levels.length).toBeGreaterThanOrEqual(20);const r=MODES.expressions.levels[0];expect(norm(r.a[0])).toBe('asthenie')})
+
+test('vidéo sans régie réelle: aucune récompense',async()=>{render(<App/>);open('Hormones');type('dopamine');fireEvent.click(btn(/Doubler/));expect(await screen.findByText(/indisponible/)).toBeTruthy();expect(coins()).toContain('5');})
+test('vidéo confirmée: +10 en jeu',async()=>{ADS.provider={showRewarded:async()=>true};render(<App/>);open('Hormones');fireEvent.click(btn('Vidéo pièces'));await waitFor(()=>expect(coins()).toContain('10'))})
+test('vidéo confirmée: doubler après un niveau',async()=>{ADS.provider={showRewarded:async()=>true};render(<App/>);open('Hormones');type('dopamine');fireEvent.click(btn(/Doubler/));await waitFor(()=>expect(coins()).toContain('10'));expect(screen.queryByRole('button',{name:/Doubler/})).toBeNull()})
+test('pub interstitielle tous les 3 niveaux',()=>{save({unlocked:ALL});render(<App/>);open('Hormones');for(let i=0;i<3;i++){expect(screen.queryByRole('button',{name:'Fermer'})).toBeNull();type(MODES.hormones.levels[i].a[0]);fireEvent.click(btn(/Continuer/))};fireEvent.click(btn('Fermer'));expect(screen.queryByRole('button',{name:'Fermer'})).toBeNull()})
+test('espace pub sur l’accueil et nouvelles données',()=>{render(<App/>);expect(screen.getByText('Espace publicitaire')).toBeTruthy();expect(MODES.hormones.levels.length).toBeGreaterThanOrEqual(26);expect(MODES.signes.levels.length).toBeGreaterThanOrEqual(15);expect(MODES.symptomes.levels.length).toBeGreaterThanOrEqual(15);const all=Object.values(MODES.maladies.levels).map(l=>l.a[0]);expect(all.map(norm)).toContain('ulcere');expect(all.map(norm)).toContain('typhoide')})

@@ -3,8 +3,7 @@ const C=()=>{try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
 const tone=(f,d,type='sine',v=.08,at=0)=>{const c=C();if(!c)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}
 const FX={tap:()=>tone(520,.07,'triangle'),ok:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.1,i*.1)),ko:()=>tone(200,.25,'sawtooth',.06),coin:()=>{tone(988,.08,'square',.05);tone(1319,.2,'square',.05,.08)}}
 export const sfx=n=>FX[n]&&FX[n]()
-// Boucle « salle de soins » : battement de cœur (lub-dub), bip de moniteur et mélodie entraînante
-const M=[523,0,659,0,784,659,0,523,587,0,698,0,880,784,0,587],B=[131,0,0,0,131,0,0,0,175,0,0,0,196,0,0,0]
-export const music=on=>{clearInterval(timer);timer=null;if(on&&C())timer=setInterval(()=>{const k=step++%16,h=k%8
- if(h===0)tone(90,.2,'triangle',.22);if(h===2)tone(70,.2,'triangle',.18);if(h===5)tone(1100,.07,'square',.02)
- if(B[k])tone(B[k],.3,'triangle',.07);if(M[k])tone(M[k],.22,'triangle',.05)},125)}
+// Ambiance douce : accords longs et discrets (Do maj7, La m7, Fa maj7, Sol), petite note de cloche
+const CH=[[131,165,196,247],[110,131,165,196],[87,110,131,165],[98,123,147,196]]
+const pad=(f,d,v)=>{const c=C();if(!c)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+d*.4);g.gain.linearRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}
+export const music=on=>{clearInterval(timer);timer=null;if(on&&C()){const go=()=>{const c=CH[step++%4];c.forEach(f=>pad(f*2,3.6,.018));tone(c[step%4]*4,1.2,'sine',.012,.8)};go();timer=setInterval(go,3000)}}
